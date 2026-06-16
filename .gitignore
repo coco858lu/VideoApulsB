@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# PyInstaller build outputs
+build/
+*.spec
+
+# Preset files (user data)
+presets.json
+
+# IDE
+.vscode/
+.idea/
+
+# System
+Thumbs.db
+*.bak

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视频组合工具 — 使用指南</title>
+<style>
+  :root {
+    --primary: #1976D2;
+    --primary-light: #E3F2FD;
+    --bg: #F5F6FA;
+    --card: #FFFFFF;
+    --text: #2C3E50;
+    --text-secondary: #5A6178;
+    --border: #E8EAED;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 20px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 40px 20px 30px;
+    background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+    border-radius: var(--radius);
+    color: #fff;
+    margin-bottom: 30px;
+  }
+  .header h1 { font-size: 28px; margin-bottom: 8px; }
+  .header p { opacity: 0.85; font-size: 15px; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 18px;
+    color: var(--primary);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h3 {
+    font-size: 15px;
+    color: var(--text);
+    margin: 16px 0 6px;
+  }
+  .card p, .card li { color: var(--text-secondary); font-size: 14px; }
+  .card ul, .card ol { padding-left: 20px; }
+  .card li { margin-bottom: 4px; }
+
+  /* Tag / Badge */
+  .tag {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 10px;
+    border-radius: 4px;
+    margin: 0 2px;
+  }
+  .tag.green { background: #E8F5E9; color: #2E7D32; }
+  .tag.orange { background: #FFF3E0; color: #E65100; }
+  .tag.red { background: #FFEBEE; color: #C62828; }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 10px 0;
+  }
+  th, td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+  tr:hover td { background: #FAFBFC; }
+
+  /* Code */
+  code {
+    background: #F1F3F4;
+    color: #C62828;
+    font-size: 13px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Source Code Pro", monospace;
+  }
+  pre {
+    background: #1E1E2E;
+    color: #CDD6F4;
+    font-size: 13px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 10px 0;
+    font-family: "Consolas", "Source Code Pro", monospace;
+    line-height: 1.5;
+  }
+  pre .comment { color: #6C7086; }
+  pre .keyword { color: #89B4FA; }
+  pre .string { color: #A6E3A1; }
+
+  /* Steps */
+  .step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .step-body { flex: 1; }
+  .step-body p { margin-top: 2px; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { padding: 10px; }
+    .card { padding: 16px 14px; }
+    .header h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>🎬 视频组合工具 — 使用指南</h1>
+    <p>打包版 v1.2 · 一键合并 · GPU 加速</p>
+  </div>
+
+  <!-- 目录 -->
+  <div class="card">
+    <h2>📋 目录</h2>
+    <ol>
+      <li><a href="#overview">软件概述</a></li>
+      <li><a href="#install">安装与运行</a></li>
+      <li><a href="#quickstart">快速上手</a></li>
+      <li><a href="#folders">文件夹设置</a></li>
+      <li><a href="#combine">组合模式</a></li>
+      <li><a href="#settings">合并设置</a></li>
+      <li><a href="#presets">预设方案</a></li>
+      <li><a href="#process">开始合并</a></li>
+      <li><a href="#troubleshoot">常见问题</a></li>
+      <li><a href="#tips">使用技巧</a></li>
+    </ol>
+  </div>
+
+  <!-- 1. 概述 -->
+  <div class="card" id="overview">
+    <h2>1. 软件概述</h2>
+    <p>视频组合工具是一个 Windows GUI 应用程序，用于将 A 面和 B 面两个文件夹中的视频进行两两组合合并。适用于短视频拼接、视频混剪、批量合成等场景。</p>
+    <ul>
+      <li>支持多种组合模式（全组合、A优先、B优先、随机）</li>
+      <li>自动检测 NVIDIA / AMD / Intel GPU，使用硬件编码加速</li>
+      <li>内置预设系统：4 个默认预设 + 可自定义用户预设</li>
+      <li>GPU 编码失败自动降级 CPU 编码（libx264 / libx265）</li>
+      <li>可直接拖拽文件夹到输入框</li>
+      <li>合并完成后自动打开输出文件夹</li>
+    </ul>
+  </div>
+
+  <!-- 2. 安装与运行 -->
+  <div class="card" id="install">
+    <h2>2. 安装与运行</h2>
+    <ol>
+      <li>解压下载的压缩包，进入 <code>视频组合工具/</code> 文件夹</li>
+      <li>确保 <code>bin/ffmpeg.exe</code> 存在（已内置，无需额外下载）</li>
+      <li>双击 <code>视频组合工具.exe</code> 即可启动，无需安装</li>
+    </ol>
+
+    <h3>目录结构</h3>
+    <pre>
+视频组合工具/
+├─ 视频组合工具.exe    ← 主程序（双击运行）
+├─ _internal/          ← 系统依赖（不要删除）
+└─ bin/
+   └─ ffmpeg.exe       ← 编码引擎（可替换为更新版本）</pre>
+
+    <h3>卸载</h3>
+    <p>直接删除整个 <code>视频组合工具/</code> 文件夹即可，无残留。</p>
+  </div>
+
+  <!-- 3. 快速上手 -->
+  <div class="card" id="quickstart">
+    <h2>3. 快速上手</h2>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>选择文件夹</strong>
+        <p>点击 浏览 分别选择 A面文件夹、B面文件夹 和 输出文件夹，或直接拖拽文件夹到输入框中。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong>选择组合模式</strong>
+        <p>根据需要选择全组合、A优先、B优先 或 随机组合模式。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>选择预设或手动设置</strong>
+        <p>直接选择预设方案，或手动调整分辨率、码率、编码等参数。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <strong>点击 开始合并</strong>
+        <p>程序自动处理，日志区实时显示进度，完成后自动打开输出文件夹并显示总用时。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 文件夹设置 -->
+  <div class="card" id="folders">
+    <h2>4. 文件夹设置</h2>
+    <table>
+      <tr><th>字段</th><th>说明</th></tr>
+      <tr><td>A面文件夹</td><td>存放需要作为前半段的视频文件</td></tr>
+      <tr><td>B面文件夹</td><td>存放需要作为后半段的视频文件</td></tr>
+      <tr><td>输出文件夹</td><td>合并后文件的保存路径</td></tr>
+    </table>
+    <p>支持的视频格式：<span class="tag">.mp4</span> <span class="tag">.mov</span> <span class="tag">.avi</span> <span class="tag">.mkv</span></p>
+    <p>💡 提示：可以直接从文件管理器中拖拽文件夹到输入框，无需手动点击浏览。</p>
+  </div>
+
+  <!-- 5. 组合模式 -->
+  <div class="card" id="combine">
+    <h2>5. 组合模式</h2>
+    <p>假设 A 面有 3 个视频，B 面有 7 个视频：</p>
+    <table>
+      <tr><th>模式</th><th>说明</th><th>组合数量</th></tr>
+      <tr>
+        <td>全组合模式 (A×B)</td>
+        <td>A 面每个视频依次与 B 面每个视频配对</td>
+        <td>3 × 7 = 21</td>
+      </tr>
+      <tr>
+        <td>A优先模式 (A数量)</td>
+        <td>以 A 面数量为准，B 面不够时从头循环</td>
+        <td>3</td>
+      </tr>
+      <tr>
+        <td>B优先模式 (B数量)</td>
+        <td>以 B 面数量为准，A 面不够时从头循环</td>
+        <td>7</td>
+      </tr>
+      <tr>
+        <td>随机组合模式</td>
+        <td>从所有可能的组合中随机抽取指定数量</td>
+        <td>自定义（默认 10）</td>
+      </tr>
+    </table>
+    <p>选择模式后，下方会自动计算并显示组合数量。</p>
+  </div>
+
+  <!-- 6. 合并设置 -->
+  <div class="card" id="settings">
+    <h2>6. 合并设置</h2>
+
+    <h3>预设方案</h3>
+    <p>顶部的下拉菜单可选择已保存的预设方案，右侧的 <span class="tag green">保存</span> / <span class="tag orange">删除</span> 按钮可管理用户自定义预设。4 个默认预设不可删除。</p>
+
+    <h3>输出分辨率</h3>
+    <p>格式：<code>宽 × 高</code></p>
+    <table>
+      <tr><th>预设</th><th>分辨率</th><th>适用场景</th></tr>
+      <tr><td>[竖] 高质量 720P</td><td>720 × 1280</td><td>竖屏短视频（抖音、快手等）</td></tr>
+      <tr><td>[横] 高质量 720P</td><td>1280 × 720</td><td>横屏视频（B站、YouTube 等）</td></tr>
+      <tr><td>[竖] 低质量 720P</td><td>720 × 1280</td><td>竖屏低码率版</td></tr>
+      <tr><td>[横] 低质量 720P</td><td>1280 × 720</td><td>横屏低码率版</td></tr>
+    </table>
+
+    <h3>视频码率</h3>
+    <p>单位 <strong>Kbps</strong>，只需输入数字。建议值：</p>
+    <table>
+      <tr><th>编码</th><th>高质量</th><th>中质量</th><th>低质量</th></tr>
+      <tr><td>H.264</td><td>15000 ~ 25000</td><td>8000 ~ 12000</td><td>3000 ~ 6000</td></tr>
+      <tr><td>H.265</td><td>10000 ~ 15000</td><td>5000 ~ 8000</td><td>2000 ~ 4000</td></tr>
+    </table>
+
+    <h3>帧数 (fps)</h3>
+    <p>建议与原视频一致。常见值：<span class="tag">24</span> <span class="tag">25</span> <span class="tag">30</span> <span class="tag">60</span></p>
+
+    <h3>编码格式</h3>
+    <table>
+      <tr><th>编码</th><th>编码器</th><th>特点</th></tr>
+      <tr><td>H.264</td><td>h264_nvenc / libx264</td><td>兼容性最好，体积较大</td></tr>
+      <tr><td>H.265/HEVC</td><td>hevc_nvenc / libx265</td><td>高压缩率，画质最佳（推荐）</td></tr>
+      <tr><td>ProRes</td><td>prores_ks</td><td>后期剪辑用，输出 .mov</td></tr>
+      <tr><td>DNxHD</td><td>dnxhd</td><td>后期剪辑用，输出 .mov</td></tr>
+    </table>
+    <p>💡 有 NVIDIA 显卡时自动使用 <code>hevc_nvenc</code> / <code>h264_nvenc</code> 硬件加速，失败降级到 CPU 编码。</p>
+
+    <h3>码率类型</h3>
+    <table>
+      <tr><th>类型</th><th>说明</th></tr>
+      <tr><td>VBR</td><td>可变码率，画质优先（推荐）</td></tr>
+      <tr><td>CBR</td><td>恒定码率，文件大小可控</td></tr>
+      <tr><td>CQP</td><td>恒定质量，专业调优用</td></tr>
+    </table>
+
+    <h3>文件名前缀 &amp; 并发</h3>
+    <p><strong>文件名前缀</strong>：如设为 <code>合并视频</code>，则输出文件为 <code>合并视频1.mp4</code>、<code>合并视频2.mp4</code>...</p>
+    <p><strong>并发任务数</strong>：同时处理几个任务。GPU 编码建议 4~8，数值越高内存占用越大。</p>
+  </div>
+
+  <!-- 7. 预设 -->
+  <div class="card" id="presets">
+    <h2>7. 预设方案</h2>
+    <p>预设方案可保存和恢复合并设置的参数，方便批量处理不同场景。</p>
+
+    <h3>保存预设</h3>
+    <ol>
+      <li>手动调整好分辨率、码率、编码等参数</li>
+      <li>点击 <span class="tag green">保存</span> 按钮</li>
+      <li>输入预设名称即可保存</li>
+    </ol>
+
+    <h3>删除预设</h3>
+    <ul>
+      <li>从下拉菜单选择要删除的预设</li>
+      <li>点击 <span class="tag orange">删除</span> 按钮</li>
+      <li><strong>4 个默认预设不可删除</strong></li>
+    </ul>
+
+    <h3>应用预设</h3>
+    <ol>
+      <li>从下拉菜单中选择预设</li>
+      <li>合并设置卡片内的参数自动变更</li>
+      <li>可在此基础上手动微调</li>
+    </ol>
+
+    <h3>默认预设一览</h3>
+    <table>
+      <tr><th>名称</th><th>分辨率</th><th>码率</th><th>帧数</th><th>编码</th><th>码率类型</th></tr>
+      <tr><td>[竖]高质量720P</td><td>720×1280</td><td>10000</td><td>30</td><td>H.265</td><td>VBR</td></tr>
+      <tr><td>[横]高质量720P</td><td>1280×720</td><td>10000</td><td>30</td><td>H.265</td><td>VBR</td></tr>
+      <tr><td>[竖]低质量720P</td><td>720×1280</td><td>5000</td><td>30</td><td>H.264</td><td>VBR</td></tr>
+      <tr><td>[横]低质量720P</td><td>1280×720</td><td>5000</td><td>30</td><td>H.264</td><td>VBR</td></tr>
+    </table>
+  </div>
+
+  <!-- 8. 开始合并 -->
+  <div class="card" id="process">
+    <h2>8. 开始合并</h2>
+
+    <h3>操作流程</h3>
+    <ol>
+      <li>确认 A/B 文件夹、输出文件夹已正确选择</li>
+      <li>确认组合模式符合预期</li>
+      <li>调整合并参数或选择预设</li>
+      <li>点击 <strong>开始合并</strong></li>
+    </ol>
+
+    <h3>处理过程</h3>
+    <ul>
+      <li>日志区实时显示处理进度、每个文件的编码器和参数</li>
+      <li>进度条显示已完成百分比</li>
+      <li>状态栏显示当前处理状态</li>
+      <li>可随时点击 <strong>停止</strong> 终止处理</li>
+    </ul>
+
+    <h3>完成后</h3>
+    <ul>
+      <li>状态栏显示 <code>处理完成，共耗时 X分X秒</code></li>
+      <li>自动弹出输出文件夹窗口</li>
+      <li>可在日志中查看详细的编码参数</li>
+      <li>点击 <strong>清空日志</strong> 清除日志内容</li>
+    </ul>
+
+    <h3>输出文件命名规则</h3>
+    <p><code>前缀 + 序号 + 扩展名</code></p>
+    <p>例如：<code>合并视频1.mp4</code>、<code>合并视频2.mp4</code>... 如果文件名已存在，会自动添加序号避免覆盖。</p>
+  </div>
+
+  <!-- 9. 常见问题 -->
+  <div class="card" id="troubleshoot">
+    <h2>9. 常见问题</h2>
+
+    <h3>▸ FFmpeg 未找到？</h3>
+    <p>确保 <code>bin/ffmpeg.exe</code> 存在于 <code>视频组合工具.exe</code> 同级目录下。如果误删，重新解压即可恢复。</p>
+
+    <h3>▸ GPU 编码失败？</h3>
+    <p>程序会自动检测 GPU 类型并选择对应的硬件编码器。如果硬件编码失败（如驱动版本过低），会自动降级到 CPU 编码（libx264 / libx265），不影响使用。建议更新显卡驱动到最新版本。</p>
+
+    <h3>▸ 编码错误："Unrecognized option"？</h3>
+    <p>部分较老的 FFmpeg 版本不支持某些 NVENC 高级参数。可以尝试：</p>
+    <ul>
+      <li>下载最新版 FFmpeg 替换 <code>bin/ffmpeg.exe</code></li>
+      <li>或切换到 CPU 编码（选择 H.264 / H.265 不使用 GPU 加速）</li>
+    </ul>
+
+    <h3>▸ 合并后的视频没有声音？</h3>
+    <p>检查原视频是否为标准音频编码（AAC、MP3 等）。极少数特殊格式的音频可能不被 FFmpeg 支持，可以先用格式工厂等工具转换原视频后再合并。</p>
+
+    <h3>▸ 输出文件体积过大？</h3>
+    <ul>
+      <li>降低视频码率</li>
+      <li>使用 H.265 编码（体积比 H.264 小 30~50%）</li>
+      <li>降低分辨率</li>
+    </ul>
+
+    <h3>▸ 窗口太小/太大？</h3>
+    <p>窗口默认 1280×720，可拖动边框任意调整大小，最小限制 960×540。</p>
+  </div>
+
+  <!-- 10. 技巧 -->
+  <div class="card" id="tips">
+    <h2>10. 使用技巧</h2>
+
+    <h3>🎯 素材准备建议</h3>
+    <ul>
+      <li><strong>横版、竖版素材分开处理</strong>：将横版视频集中放在一组 A/B 文件夹中，竖版视频另放一组，分别合成</li>
+      <li>A 面放开场/主体视频，B 面放结尾/转场视频</li>
+      <li>文件名排序会影响组合顺序，建议按需要命名如：<code>01_xxx.mp4</code>、<code>02_xxx.mp4</code></li>
+      <li>同一批 A/B 视频建议分辨率一致，避免合并后画面比例异常</li>
+    </ul>
+
+    <h3>⚡ 性能优化</h3>
+    <ul>
+      <li>并发数建议设为 GPU 的编码单元数（如 NVIDIA 的 NVENC 数量），一般为 4~8</li>
+      <li>码率太高会导致编码变慢，建议根据实际需求选择中质量</li>
+      <li>ProRes / DNxHD 编码输出体积极大，仅用于后期剪辑</li>
+    </ul>
+
+    <h3>🔄 批量处理</h3>
+    <ul>
+      <li>利用预设系统保存常用参数，不同场景秒切</li>
+      <li>可同时打开多个程序实例处理不同任务（如果 CPU/GPU 足够）</li>
+    </ul>
+
+    <h3>📁 拖拽功能</h3>
+    <ul>
+      <li>A/B 面文件夹和输出文件夹均支持拖拽</li>
+      <li>从文件管理器直接将文件夹拖到输入框即可</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center; color:#90A4AE; font-size:13px; padding:30px 0 10px;">
+    视频组合工具 v1.2 · 打包版 · 2026
+  </div>
+
+</div>
+</body>
+</html>
