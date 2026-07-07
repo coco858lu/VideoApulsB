@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 import sys
 import json
@@ -469,6 +470,38 @@ class VideoMergerWorker(Thread):
             self.signals.finished.emit()
 
     @staticmethod
+    def _probe_video(ffmpeg_path, video_path):
+        """探测视频信息，返回 (has_audio, duration_seconds)"""
+        import re as _re
+        try:
+            cmd = [
+                ffmpeg_path, '-i', video_path,
+                '-f', 'null', '-',
+            ]
+            result = subprocess.run(
+                cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,
+                timeout=10,
+            )
+            output = result.stderr.decode('utf-8', errors='ignore')
+            has_audio = 'Audio:' in output
+            # 提取 Duration: HH:MM:SS.mm
+            match = _re.search(r'Duration: (\d+):(\d+):(\d+)\.(\d+)', output)
+            duration = 0
+            if match:
+                h, m, s, ms = map(int, match.groups())
+                duration = h * 3600 + m * 60 + s + ms / 100
+            return has_audio, duration
+        except Exception:
+            return True, 0  # 检测失败时默认认为有音频
+
+    @staticmethod
+    def _has_audio(ffmpeg_path, video_path):
+        """检查视频文件是否包含音频流（使用 _probe_video）"""
+        has_audio, _ = VideoMergerWorker._probe_video(ffmpeg_path, video_path)
+        return has_audio
+
+    @staticmethod
     def _quick_detect_gpu():
         """快速检测 GPU 类型，仅用于自动选择硬件编码器"""
         try:
@@ -571,27 +604,87 @@ class VideoMergerWorker(Thread):
 
         width, height = resolution.split('x')
 
-        cmd = [
-            ffmpeg_path,
-            '-hide_banner',
-            '-loglevel', 'error',
-            '-i', video_a,
-            '-i', video_b,
-            '-filter_complex',
+        # 探测音频和时长
+        has_audio_a, dur_a = VideoMergerWorker._probe_video(ffmpeg_path, video_a)
+        has_audio_b, dur_b = VideoMergerWorker._probe_video(ffmpeg_path, video_b)
+
+        # 构建缩放滤镜（共用部分）
+        scale_v0 = (
             f'[0:v]scale={width}:{height}:force_original_aspect_ratio=decrease,'
-            f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1[v0];'
+            f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1[v0]'
+        )
+        scale_v1 = (
             f'[1:v]scale={width}:{height}:force_original_aspect_ratio=decrease,'
-            f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1[v1];'
-            '[v0][0:a][v1][1:a]concat=n=2:v=1:a=1[v][a]',
-            '-map', '[v]',
-            '-map', '[a]',
-            '-c:v', encoder,
-            '-r', video_fps,
-            '-c:a', 'aac',
-            '-b:a', '192k',
-            '-y',
-            output_file
-        ]
+            f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1[v1]'
+        )
+
+        if has_audio_a and has_audio_b:
+            # ── 都有音频 → 正常合并 ──
+            filter_complex = f'{scale_v0};{scale_v1};[v0][0:a][v1][1:a]concat=n=2:v=1:a=1[v][a]'
+            cmd = [
+                ffmpeg_path, '-hide_banner', '-loglevel', 'error',
+                '-i', video_a, '-i', video_b,
+                '-filter_complex', filter_complex,
+                '-map', '[v]', '-map', '[a]',
+                '-c:v', encoder, '-r', video_fps,
+                '-c:a', 'aac', '-b:a', '192k',
+                '-y', output_file
+            ]
+        elif not has_audio_a and not has_audio_b:
+            # ── 都无音频 → 纯画面合并 ──
+            filter_complex = f'{scale_v0};{scale_v1};[v0][v1]concat=n=2:v=1:a=0[v]'
+            cmd = [
+                ffmpeg_path, '-hide_banner', '-loglevel', 'error',
+                '-i', video_a, '-i', video_b,
+                '-filter_complex', filter_complex,
+                '-map', '[v]',
+                '-c:v', encoder, '-r', video_fps,
+                '-y', output_file
+            ]
+            self.signals.message.emit(
+                f"提示 #{index}: {os.path.basename(video_a)} 和 {os.path.basename(video_b)} "
+                f"都无音频信息，仅合并画面"
+            )
+        elif has_audio_a and not has_audio_b:
+            # ── A有音频、B无音频 → 用B的精确时长生成静音 ──
+            dur_b = max(dur_b, 1)  # 至少1秒
+            filter_complex = (
+                f'{scale_v0};{scale_v1};'
+                f'aevalsrc=0|0:d={dur_b}:s=44100[silence];'
+                '[v0][0:a][v1][silence]concat=n=2:v=1:a=1[v][a]'
+            )
+            cmd = [
+                ffmpeg_path, '-hide_banner', '-loglevel', 'error',
+                '-i', video_a, '-i', video_b,
+                '-filter_complex', filter_complex,
+                '-map', '[v]', '-map', '[a]',
+                '-c:v', encoder, '-r', video_fps,
+                '-c:a', 'aac', '-b:a', '192k',
+                '-y', output_file
+            ]
+            self.signals.message.emit(
+                f"提示 #{index}: {os.path.basename(video_b)} 无音频（时长 {dur_b:.1f}s），已用静音填补"
+            )
+        else:  # not has_audio_a and has_audio_b
+            # ── A无音频、B有音频 → 用A的精确时长生成静音 ──
+            dur_a = max(dur_a, 1)  # 至少1秒
+            filter_complex = (
+                f'{scale_v0};{scale_v1};'
+                f'aevalsrc=0|0:d={dur_a}:s=44100[silence];'
+                '[v0][silence][v1][1:a]concat=n=2:v=1:a=1[v][a]'
+            )
+            cmd = [
+                ffmpeg_path, '-hide_banner', '-loglevel', 'error',
+                '-i', video_a, '-i', video_b,
+                '-filter_complex', filter_complex,
+                '-map', '[v]', '-map', '[a]',
+                '-c:v', encoder, '-r', video_fps,
+                '-c:a', 'aac', '-b:a', '192k',
+                '-y', output_file
+            ]
+            self.signals.message.emit(
+                f"提示 #{index}: {os.path.basename(video_a)} 无音频（时长 {dur_a:.1f}s），已用静音填补"
+            )
 
         # ── NVIDIA NVENC 编码器 ──
         if encoder in ("hevc_nvenc", "h264_nvenc"):
@@ -748,6 +841,7 @@ class VideoMergerApp(QMainWindow):
         self.worker = None
         self.signals = WorkerSignals()
         self.start_time = 0
+        self.continue_no_audio = False
 
         # 实时计时器（每秒更新状态栏）
         self._elapsed_timer = QTimer()
@@ -1370,6 +1464,19 @@ class VideoMergerApp(QMainWindow):
     def clear_log(self):
         self.log_text.clear()
 
+    def _find_no_audio_videos(self):
+        """扫描A/B文件夹，找出所有无音频的视频文件路径"""
+        no_audio_list = []
+        for folder in [self.folder_a, self.folder_b]:
+            if not folder or not os.path.isdir(folder):
+                continue
+            for f in sorted(os.listdir(folder)):
+                if f.lower().endswith(('.mp4', '.mov', '.avi', '.mkv')):
+                    path = os.path.join(folder, f)
+                    if not VideoMergerWorker._has_audio(self.ffmpeg_path, path):
+                        no_audio_list.append(f"  • {os.path.basename(folder)}/{f}")
+        return no_audio_list
+
     def start_merging(self):
         if not self.ffmpeg_path:
             QMessageBox.critical(
@@ -1413,6 +1520,27 @@ class VideoMergerApp(QMainWindow):
             except ValueError:
                 QMessageBox.critical(self, "错误", "请输入有效的随机组合数量（正整数）!")
                 return
+
+        # ── 预检查视频音频 ──
+        self.continue_no_audio = False
+        no_audio_list = self._find_no_audio_videos()
+        if no_audio_list:
+            msg = (
+                "检测到以下视频文件没有音频信息：\n\n"
+                + "\n".join(no_audio_list[:10])
+                + ("\n  ...及其他" if len(no_audio_list) > 10 else "")
+                + "\n\n是否继续合并？\n"
+                "  • 点击「是」→ 继续合并，无音频的视频将仅合并画面\n"
+                "  • 点击「否」→ 取消本次操作"
+            )
+            reply = QMessageBox.question(
+                self, "检测到无音频视频", msg,
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+            )
+            if reply != QMessageBox.Yes:
+                self.lbl_status.setText("用户取消了合并")
+                return
+            self.continue_no_audio = True
 
         self.btn_start.setEnabled(False)
         self.btn_stop.setEnabled(True)
